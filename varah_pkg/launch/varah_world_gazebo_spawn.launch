@@ -1,0 +1,23 @@
+<launch>
+  <arg name="world_file" default="$(find varah_pkg)/worlds/nav_test_world.world"/>
+  <arg name="x" default="0.0"/>
+  <arg name="y" default="0.0"/>
+  <arg name="z" default="0.12"/>
+  <arg name="yaw" default="0.0"/>
+
+  <!-- Start Gazebo with Navigation Test World -->
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(arg world_file)"/>
+    <arg name="paused" value="false"/>
+    <arg name="use_sim_time" value="true"/>
+    <arg name="gui" value="true"/>
+  </include>
+
+  <!-- Load Xacro Robot Description & Publish TFs -->
+  <param name="robot_description" command="$(find xacro)/xacro $(find varah_pkg)/urdf/varah_bot.urdf.xacro"/>
+  <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher"/>
+
+  <!-- Spawn varah_bot into Gazebo -->
+  <node name="spawn_varah_bot" pkg="gazebo_ros" type="spawn_model" output="screen"
+        args="-urdf -param robot_description -model varah_bot -x $(arg x) -y $(arg y) -z $(arg z) -Y $(arg yaw)"/>
+</launch>
