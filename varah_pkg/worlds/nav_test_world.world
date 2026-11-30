@@ -1,63 +1,141 @@
 <?xml version="1.0"?>
 <sdf version="1.6">
-  <world name="varah_nav_world">
+  <world name="varah_curved_track_world">
 
-    <include>
-      <uri>model://sun</uri>
-    </include>
+    <light name="sun" type="directional">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.85 0.85 0.85 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <attenuation>
+        <range>100</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+      <direction>-0.4 0.2 -0.9</direction>
+    </light>
 
     <include>
       <uri>model://ground_plane</uri>
     </include>
 
-    <!-- Simple Obstacles for Navigation & Obstacle Avoidance -->
-    <model name="obstacle_front_left">
+    <!--
+      Multi-Segment Track (Road width = 2.4m, robot width = ~0.38m with wheels):
+      - Seg 1: Straight start (x: 0..4, y: 0, yaw: 0)
+      - Seg 2: Gentle bend left (x: 4..8, y: 0..0.9, yaw: +0.22 rad)
+      - Seg 3: Straight mid-section (x: 8..12, y: 0.9..1.8, yaw: +0.22 rad)
+      - Seg 4: Sharper turn right (x: 12..15.5, y: 1.8..0.5, yaw: -0.35 rad)
+      - Seg 5: Final straight (x: 15.5..19.5, y: 0.5..-0.9, yaw: -0.35 rad)
+    -->
+    <model name="road_track">
       <static>true</static>
-      <pose>2.0 0.8 0.25 0 0 0</pose>
+      <link name="track_link">
+
+        <!-- Segment 1: Start Straight -->
+        <visual name="s1_asphalt"><pose>2.0 0.0 0.001 0 0 0</pose><geometry><box><size>4.0 2.4 0.002</size></box></geometry><material><ambient>0.16 0.16 0.18 1</ambient><diffuse>0.16 0.16 0.18 1</diffuse></material></visual>
+        <visual name="s1_left"><pose>2.0 1.05 0.003 0 0 0</pose><geometry><box><size>4.0 0.07 0.002</size></box></geometry><material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material></visual>
+        <visual name="s1_right"><pose>2.0 -1.05 0.003 0 0 0</pose><geometry><box><size>4.0 0.07 0.002</size></box></geometry><material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material></visual>
+        <visual name="s1_center_a"><pose>1.0 0.0 0.003 0 0 0</pose><geometry><box><size>0.9 0.07 0.002</size></box></geometry><material><ambient>0.95 0.78 0.1 1</ambient><diffuse>0.95 0.78 0.1 1</diffuse></material></visual>
+        <visual name="s1_center_b"><pose>2.8 0.0 0.003 0 0 0</pose><geometry><box><size>0.9 0.07 0.002</size></box></geometry><material><ambient>0.95 0.78 0.1 1</ambient><diffuse>0.95 0.78 0.1 1</diffuse></material></visual>
+
+        <!-- Segment 2: Gentle Bend Left (+0.22 rad) -->
+        <visual name="s2_asphalt"><pose>5.95 0.44 0.001 0 0 0.22</pose><geometry><box><size>4.0 2.4 0.002</size></box></geometry><material><ambient>0.16 0.16 0.18 1</ambient><diffuse>0.16 0.16 0.18 1</diffuse></material></visual>
+        <visual name="s2_left"><pose>5.72 1.47 0.003 0 0 0.22</pose><geometry><box><size>4.0 0.07 0.002</size></box></geometry><material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material></visual>
+        <visual name="s2_right"><pose>6.18 -0.59 0.003 0 0 0.22</pose><geometry><box><size>4.0 0.07 0.002</size></box></geometry><material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material></visual>
+        <visual name="s2_center_a"><pose>5.05 0.24 0.003 0 0 0.22</pose><geometry><box><size>0.9 0.07 0.002</size></box></geometry><material><ambient>0.95 0.78 0.1 1</ambient><diffuse>0.95 0.78 0.1 1</diffuse></material></visual>
+        <visual name="s2_center_b"><pose>6.81 0.63 0.003 0 0 0.22</pose><geometry><box><size>0.9 0.07 0.002</size></box></geometry><material><ambient>0.95 0.78 0.1 1</ambient><diffuse>0.95 0.78 0.1 1</diffuse></material></visual>
+
+        <!-- Segment 3: Mid Straight (continues at +0.22 rad, extended slightly into turn) -->
+        <visual name="s3_asphalt"><pose>9.95 1.33 0.001 0 0 0.22</pose><geometry><box><size>4.25 2.4 0.002</size></box></geometry><material><ambient>0.16 0.16 0.18 1</ambient><diffuse>0.16 0.16 0.18 1</diffuse></material></visual>
+        <visual name="s3_left"><pose>9.72 2.36 0.003 0 0 0.22</pose><geometry><box><size>4.25 0.07 0.002</size></box></geometry><material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material></visual>
+        <visual name="s3_right"><pose>10.18 0.30 0.003 0 0 0.22</pose><geometry><box><size>4.25 0.07 0.002</size></box></geometry><material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material></visual>
+        <visual name="s3_center_a"><pose>8.97 1.11 0.003 0 0 0.22</pose><geometry><box><size>0.9 0.07 0.002</size></box></geometry><material><ambient>0.95 0.78 0.1 1</ambient><diffuse>0.95 0.78 0.1 1</diffuse></material></visual>
+        <visual name="s3_center_b"><pose>10.73 1.50 0.003 0 0 0.22</pose><geometry><box><size>0.9 0.07 0.002</size></box></geometry><material><ambient>0.95 0.78 0.1 1</ambient><diffuse>0.95 0.78 0.1 1</diffuse></material></visual>
+
+        <!-- Outer Turn Corner Patch (fills the +Y outside wedge at the +0.22 -> -0.35 bend) -->
+        <visual name="s3_s4_outer_patch"><pose>12.22 2.38 0.0005 0 0 -0.06</pose><geometry><box><size>1.3 1.2 0.002</size></box></geometry><material><ambient>0.16 0.16 0.18 1</ambient><diffuse>0.16 0.16 0.18 1</diffuse></material></visual>
+
+        <!-- Segment 4: Sharper Turn Right (-0.35 rad, extended slightly back into turn) -->
+        <visual name="s4_asphalt"><pose>13.45 1.19 0.001 0 0 -0.35</pose><geometry><box><size>4.1 2.4 0.002</size></box></geometry><material><ambient>0.16 0.16 0.18 1</ambient><diffuse>0.16 0.16 0.18 1</diffuse></material></visual>
+        <visual name="s4_left"><pose>13.84 2.32 0.003 0 0 -0.35</pose><geometry><box><size>4.1 0.07 0.002</size></box></geometry><material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material></visual>
+        <visual name="s4_right"><pose>13.06 0.06 0.003 0 0 -0.35</pose><geometry><box><size>4.1 0.07 0.002</size></box></geometry><material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material></visual>
+        <visual name="s4_center_a"><pose>12.85 1.40 0.003 0 0 -0.35</pose><geometry><box><size>0.85 0.07 0.002</size></box></geometry><material><ambient>0.95 0.78 0.1 1</ambient><diffuse>0.95 0.78 0.1 1</diffuse></material></visual>
+        <visual name="s4_center_b"><pose>14.30 0.88 0.003 0 0 -0.35</pose><geometry><box><size>0.85 0.07 0.002</size></box></geometry><material><ambient>0.95 0.78 0.1 1</ambient><diffuse>0.95 0.78 0.1 1</diffuse></material></visual>
+
+        <!-- Segment 5: Exit Straight (-0.35 rad) -->
+        <visual name="s5_asphalt"><pose>17.12 -0.15 0.001 0 0 -0.35</pose><geometry><box><size>3.8 2.4 0.002</size></box></geometry><material><ambient>0.16 0.16 0.18 1</ambient><diffuse>0.16 0.16 0.18 1</diffuse></material></visual>
+        <visual name="s5_left"><pose>17.51 0.98 0.003 0 0 -0.35</pose><geometry><box><size>3.8 0.07 0.002</size></box></geometry><material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material></visual>
+        <visual name="s5_right"><pose>16.73 -1.28 0.003 0 0 -0.35</pose><geometry><box><size>3.8 0.07 0.002</size></box></geometry><material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material></visual>
+
+      </link>
+    </model>
+
+    <!-- 1. Traffic Cone (scaled to real/model proportions: base r=0.14, top r=0.04, h=0.35) -->
+    <model name="traffic_cone_1">
+      <static>true</static>
+      <pose>3.2 -0.55 0.175 0 0 0</pose>
       <link name="link">
-        <collision name="collision">
-          <geometry><box><size>0.6 0.6 0.5</size></box></geometry>
-        </collision>
+        <collision name="collision"><geometry><cylinder><radius>0.12</radius><length>0.35</length></cylinder></geometry></collision>
         <visual name="visual">
-          <geometry><box><size>0.6 0.6 0.5</size></box></geometry>
-          <material>
-            <ambient>0.7 0.2 0.2 1</ambient>
-            <diffuse>0.7 0.2 0.2 1</diffuse>
-          </material>
+          <geometry><cylinder><radius>0.12</radius><length>0.35</length></cylinder></geometry>
+          <material><ambient>1.0 0.42 0.05 1</ambient><diffuse>1.0 0.42 0.05 1</diffuse></material>
         </visual>
       </link>
     </model>
 
-    <model name="obstacle_front_right">
+    <!-- 2. Thin Pedestrian-Like Cylinder (staggered on left side, leaves >1.2m passable gap) -->
+    <model name="pedestrian_post_1">
       <static>true</static>
-      <pose>3.2 -0.9 0.35 0 0 0.4</pose>
+      <pose>6.5 0.95 0.45 0 0 0</pose>
       <link name="link">
-        <collision name="collision">
-          <geometry><box><size>0.5 1.0 0.7</size></box></geometry>
-        </collision>
+        <collision name="collision"><geometry><cylinder><radius>0.12</radius><length>0.90</length></cylinder></geometry></collision>
         <visual name="visual">
-          <geometry><box><size>0.5 1.0 0.7</size></box></geometry>
-          <material>
-            <ambient>0.2 0.6 0.3 1</ambient>
-            <diffuse>0.2 0.6 0.3 1</diffuse>
-          </material>
+          <geometry><cylinder><radius>0.12</radius><length>0.90</length></cylinder></geometry>
+          <material><ambient>0.2 0.45 0.85 1</ambient><diffuse>0.2 0.45 0.85 1</diffuse></material>
         </visual>
       </link>
     </model>
 
-    <model name="corridor_wall_back">
+    <!-- 3. Compact Box Obstacle (staggered right-center after gentle bend) -->
+    <model name="small_crate_1">
       <static>true</static>
-      <pose>5.0 0.0 0.4 0 0 0</pose>
+      <pose>10.2 0.95 0.16 0 0 0.22</pose>
       <link name="link">
-        <collision name="collision">
-          <geometry><box><size>0.25 4.0 0.8</size></box></geometry>
-        </collision>
+        <collision name="collision"><geometry><box><size>0.28 0.28 0.32</size></box></geometry></collision>
         <visual name="visual">
-          <geometry><box><size>0.25 4.0 0.8</size></box></geometry>
-          <material>
-            <ambient>0.6 0.6 0.65 1</ambient>
-            <diffuse>0.6 0.6 0.65 1</diffuse>
-          </material>
+          <geometry><box><size>0.28 0.28 0.32</size></box></geometry>
+          <material><ambient>0.8 0.75 0.2 1</ambient><diffuse>0.8 0.75 0.2 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 4. Second Cone Near Sharper Turn (staggered left, leaves passable inner/outer arc) -->
+    <model name="traffic_cone_2">
+      <static>true</static>
+      <pose>13.6 1.55 0.175 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><cylinder><radius>0.12</radius><length>0.35</length></cylinder></geometry></collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.12</radius><length>0.35</length></cylinder></geometry>
+          <material><ambient>1.0 0.35 0.05 1</ambient><diffuse>1.0 0.35 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 5. Moving Obstacle (oscillates laterally across a wide section so robot can pass safely) -->
+    <model name="moving_obstacle">
+      <static>false</static>
+      <pose>16.8 -0.25 0.22 0 0 -0.35</pose>
+      <link name="moving_link">
+        <inertial>
+          <mass>2.0</mass>
+          <inertia><ixx>0.04</ixx><ixy>0</ixy><ixz>0</ixz><iyy>0.04</iyy><iyz>0</iyz><izz>0.04</izz></inertia>
+        </inertial>
+        <collision name="collision"><geometry><cylinder><radius>0.14</radius><length>0.44</length></cylinder></geometry></collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.14</radius><length>0.44</length></cylinder></geometry>
+          <material><ambient>0.75 0.15 0.45 1</ambient><diffuse>0.75 0.15 0.45 1</diffuse></material>
         </visual>
       </link>
     </model>
