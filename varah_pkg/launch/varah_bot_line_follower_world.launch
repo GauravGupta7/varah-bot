@@ -1,9 +1,9 @@
 <launch>
-  <arg name="world_file" default="$(find varah_pkg)/worlds/nav_test_world.world"/>
+  <arg name="world_file" default="$(find varah_pkg)/worlds/line_follower_world.world"/>
   <arg name="x" default="0.0"/>
   <arg name="y" default="0.0"/>
   <arg name="z" default="0.12"/>
-  <arg name="yaw" default="0.0"/>
+  <arg name="yaw" default="1.5708"/>
 
   <!-- Start Gazebo with Navigation Test World -->
   <include file="$(find gazebo_ros)/launch/empty_world.launch">
