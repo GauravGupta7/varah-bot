@@ -13,6 +13,12 @@
     <arg name="gui" value="true"/>
   </include>
 
+  <!--Vision control launch-->
+  <group ns="line_detector">
+    <!--<rosparam file="$(find line_follower)/config/line_detector_config.yaml" />-->
+    <node name="varah_lane_detector" pkg="varah_pkg" type="lane_detector.py" output="screen" />
+  </group>
+
   <!-- Load Xacro Robot Description & Publish TFs -->
   <param name="robot_description" command="$(find xacro)/xacro $(find varah_pkg)/urdf/varah_bot.urdf.xacro"/>
   <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher"/>
