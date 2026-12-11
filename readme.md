@@ -2,10 +2,10 @@
 
 ## Launch Commands
 
-* For launching line-follower "Varah" bot. 
+* For launching line-follower "Varah" bot.
 
     ```bash
-    roslaunch varah_pkg varah_bot_rviz.launch
+    roslaunch varah_pkg varah_line_follower.launch
     ```
 
     ![Varah - RVIZ](/varah_pkg/images/varah_rviz.png)

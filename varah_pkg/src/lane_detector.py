@@ -103,11 +103,17 @@ class ImageProcessor:
         """
         The function takes the image moments dictionary M and converts the 
         detected centroid offset into velocity and steering commands for the bot.
+
+        Used variables/parameters:
+        * deadband:    Small threshold where line_offset is ignored to avoid steering due
+                       to tiny noise. 
+        * dir_target:  Final clamped steering or turn command calculated (angular only) 
+                       by scaling line_offset by the factor steering_multiplier.
         """
 
         # Here we check that the moments of the red strip. if moments 
-        # of the red strip is > lost_frames_threshold then publish the
-        # stop commands to bring the bot to the halt. 
+        # of the red strip is < min_area for more than lost_frames_threshold 
+        # frames then publish the stop commands to bring the bot to the halt...
         if M["m00"] < self.min_area:
             self.lost_count += 1
             if self.lost_count >= self.lost_frames_threshold:
@@ -115,10 +121,11 @@ class ImageProcessor:
                 rospy.logdebug("Red line ended/lost (m00=%.1f) -> Stopping.", M["m00"])
             return
 
-        # Reset the lost count to zero if a frame with red strip > min_area 
+        # Reset the lost count to zero if a frame with red strip > min_area... 
         self.lost_count = 0
 
-        
+        # If line_offset is within tollerance, steer = 0, else calculate raw_steer
+        # from deviation and clamp it withing safe range...
         if abs(self.line_offset) < self.deadband:
             self.dir_target = 0.0
         else:
@@ -127,17 +134,21 @@ class ImageProcessor:
                 -self.max_angular_z, min(self.max_angular_z, raw_steer)
             )
 
+        # Calculating the slowdown_factor which will help us reduce
+        # the speed at sharp turns, sharper turns means slower turn...
         slowdown_factor = max(
             self.min_speed_scale,
             1.0 - (abs(self.dir_target) * self.steer_slowdown),
         )
         cmd_speed = self.base_speed * slowdown_factor
 
+        # Generating and publishing the message on the apt topic...
         twist = Twist()
         twist.linear.x = cmd_speed
         twist.angular.z = self.dir_target
-        self.cmd_vel_publisher.publish(twist)
 
+        # Publishing...
+        self.cmd_vel_publisher.publish(twist)
         self.speed_publisher.publish(cmd_speed)
         self.direction_publisher.publish(self.dir_target)
 
@@ -146,6 +157,11 @@ class ImageProcessor:
 
 
     def process_image(self, cv_image):
+        """
+        * line_offset: Normalized horizontal distance of the detected line centroid 
+                       (cX) from image centre (128 here), ranging from -1 (leftmost) 
+                       to +1 (rightmost).
+        """
         resized = cv2.resize(
             cv_image,
             (256, 256),
@@ -178,6 +194,7 @@ class ImageProcessor:
 
         rospy.logdebug("{%d,%d} m00=%.1f", cX, cY, M["m00"])
 
+        # line_offset is the normalized 
         self.line_offset = (cX - 128.0) / 128.0
         self.move_bot(M)
 
