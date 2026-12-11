@@ -15,13 +15,13 @@ class ImageProcessor:
     VARAH_SPEED_TOPIC = "/varah/speed"
     VARAH_DIRECTION_TOPIC = "/varah/direction"
 
-    base_speed = 0.4
-    steering_multiplier = -0.8
+    base_speed = 0.7
+    steering_multiplier = -1.2
     steer_slowdown = 0.4
     deadband = 0.04
-    max_angular_z = 1.0
+    max_angular_z = 2.0
     min_speed_scale = 0.25
-    min_area = 150.0 
+    min_area = 120.0 
 
     def __init__(self):
         """
