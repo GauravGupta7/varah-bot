@@ -10,52 +10,44 @@ import numpy as np
 
 
 class ImageProcessor:
-    CAMERA_TOPIC = "/varah/camera/image_raw"
-    CMD_VEL_TOPIC = "/cmd_vel"
-    VARAH_SPEED_TOPIC = "/varah/speed"
-    VARAH_DIRECTION_TOPIC = "/varah/direction"
-
-    base_speed = 0.7
-    steering_multiplier = -1.2
-    steer_slowdown = 0.4
-    deadband = 0.04
-    max_angular_z = 2.0
-    min_speed_scale = 0.25
-    min_area = 120.0 
 
     def __init__(self):
-        """
-        Constructor that initializes the publishers, subscribers, parameters 
-        and topics at that start of node. 
-        """
+        """Initialize node, YAML parameters, publishers, subscriber, and hooks."""
         rospy.init_node("varah_lane_detector", anonymous=True)
+
+        topics = rospy.get_param("~varah/topics", rospy.get_param("varah/topics", {}))
+        ctrl = rospy.get_param("~varah/control", rospy.get_param("varah/control", {}))
+
+        self.CAMERA_TOPIC = topics.get("camera_image", "/varah/camera/image_raw")
+        self.CMD_VEL_TOPIC = topics.get("velocity", "/cmd_vel")
+        self.VARAH_SPEED_TOPIC = topics.get("speed", "/varah/speed")
+        self.VARAH_DIRECTION_TOPIC = topics.get("direction", "/varah/direction")
+
+        self.base_speed = ctrl.get("base_speed", 0.4)
+        self.steering_multiplier = ctrl.get("steering_multiplier", -0.8)
+        self.steer_slowdown = ctrl.get("steer_slowdown", 0.4)
+        self.deadband = ctrl.get("deadband", 0.04)
+        self.max_angular_z = ctrl.get("max_angular_z", 1.0)
+        self.min_speed_scale = ctrl.get("min_speed_scale", 0.25)
+        self.min_area = ctrl.get("min_area", 50000.0)
 
         self.line_offset = 0.0
         self.dir_target = 0.0
         self.lost_count = 0
         self.lost_frames_threshold = 5
 
-        # Tune min_area in intensity-moment units (e.g., ~500 pixels * 255 = 127500)
-        self.min_area = 50000.0
-
-        # Velocity publisher topic
         self.cmd_vel_publisher = rospy.Publisher(
             self.CMD_VEL_TOPIC, Twist, queue_size=1
         )
-
-        # Speed publisher topic
         self.speed_publisher = rospy.Publisher(
             self.VARAH_SPEED_TOPIC, Float32, queue_size=1
         )
-
-        # Direction publisher topic
         self.direction_publisher = rospy.Publisher(
             self.VARAH_DIRECTION_TOPIC, Float32, queue_size=1
         )
 
         self.bridge = CvBridge()
 
-        # Subscriber to get the images from the camera
         self.varah_subscriber = rospy.Subscriber(
             name=self.CAMERA_TOPIC,
             data_class=Image,
@@ -63,8 +55,16 @@ class ImageProcessor:
             queue_size=1,
         )
 
-        rospy.on_shutdown(self.publish_stop)
+        rospy.on_shutdown(self.stop_command)
         rospy.loginfo("Lane Detector Node initialized...")
+
+
+
+    def stop_command(self):
+        stop_twist = Twist()
+        stop_twist.linear.x = 0.0
+        stop_twist.angular.z = 0.0
+        self.publish_command(stop_twist, 0.0, 0.0)
 
 
 
@@ -80,21 +80,15 @@ class ImageProcessor:
             rospy.logerr("CvBridge Error, skipped image frame!")
 
     
-    
-    
-    def publish_stop(self):
-        """
-        This function specifically stops the robot when the robot camera 
-        is unable to find the strip on the path. This strategy help us in
-        stopping the robot at the end of the path. 
-        """
-        stop_twist = Twist()
-        stop_twist.linear.x = 0.0
-        stop_twist.angular.z = 0.0
-        self.cmd_vel_publisher.publish(stop_twist)
-        self.speed_publisher.publish(0.0)
-        self.direction_publisher.publish(0.0)
 
+    
+    def publish_command(self, twist_cmd, speed_cmd, direction_cmd):
+        """
+        Function to publish commands to respective topics.
+        """
+        self.cmd_vel_publisher.publish(twist_cmd)
+        self.speed_publisher.publish(speed_cmd)
+        self.direction_publisher.publish(direction_cmd)
     
 
     
@@ -117,7 +111,10 @@ class ImageProcessor:
         if M["m00"] < self.min_area:
             self.lost_count += 1
             if self.lost_count >= self.lost_frames_threshold:
-                self.publish_stop()
+                stop_twist = Twist()
+                stop_twist.linear.x = 0.0
+                stop_twist.angular.z = 0.0
+                self.publish_command(stop_twist, 0.0, 0.0)
                 rospy.logdebug("Red line ended/lost (m00=%.1f) -> Stopping.", M["m00"])
             return
 
@@ -148,10 +145,7 @@ class ImageProcessor:
         twist.angular.z = self.dir_target
 
         # Publishing...
-        self.cmd_vel_publisher.publish(twist)
-        self.speed_publisher.publish(cmd_speed)
-        self.direction_publisher.publish(self.dir_target)
-
+        self.publish_command(twist, cmd_speed, self.dir_target)
 
 
 
@@ -162,24 +156,32 @@ class ImageProcessor:
                        (cX) from image centre (128 here), ranging from -1 (leftmost) 
                        to +1 (rightmost).
         """
+        # resizing the image from camera to 256X256...
         resized = cv2.resize(
             cv_image,
             (256, 256),
             interpolation=cv2.INTER_AREA,
         )
+
+        # we use HSV so that color filtering becomes less sensitive to 
+        # lighting changes/shadows and path detection becomes easier...
         hsv = cv2.cvtColor(resized, cv2.COLOR_BGR2HSV)
 
+        # Capruring red at both end of openCV's hue circle
+        # 0-10 and 170-179...
         lower_red1 = np.array([0, 70, 50], dtype=np.uint8)
         upper_red1 = np.array([10, 255, 255], dtype=np.uint8)
-
         lower_red2 = np.array([170, 70, 50], dtype=np.uint8)
         upper_red2 = np.array([179, 255, 255], dtype=np.uint8)
 
+        # Creating two masks and combining them into a single binary 
+        # mask for line tracking...
         mask1 = cv2.inRange(hsv, lower_red1, upper_red1)
         mask2 = cv2.inRange(hsv, lower_red2, upper_red2)
         red_mask = cv2.bitwise_or(mask1, mask2)
 
-        # Clean small noise and mask out top half (keep y: 128..256)
+        
+
         kernel = np.ones((5, 5), np.uint8)
         red_mask = cv2.morphologyEx(red_mask, cv2.MORPH_OPEN, kernel)
         cv2.rectangle(red_mask, (0, 0), (256, 128), 0, -1)
@@ -197,6 +199,9 @@ class ImageProcessor:
         # line_offset is the normalized 
         self.line_offset = (cX - 128.0) / 128.0
         self.move_bot(M)
+
+
+
 
 if __name__ == "__main__":
     try:
