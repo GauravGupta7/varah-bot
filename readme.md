@@ -42,7 +42,7 @@ You can also check the live camera feed from the topic `/varah/camera/image_raw`
 
 * **Resizing**: In context of image resizing, interpolation methods determine how new pixel values are calculated when resizing an image. Different methods have varying effects on image quality, sharpness, and smoothness. We use the `INTER_AREA` approach for resizing. It uses resampling using pixel area relation and is best for shrinking images as it avoids aliasing[^1].
 
-* **Line/Edge Detection**: We introduce a slight degree of blur (here, Gaussian blur specificallt) as blurring an image before edge or line detection smooths out sharp intensity spikes so the detector highlights real boundaries instead of random pixel noise[^2].\
+* **Line/Edge Detection**: We introduce a slight degree of blur (here, Gaussian blur specifically) as blurring an image before edge or line detection smooths out sharp intensity spikes so the detector highlights real boundaries instead of random pixel noise[^2].
 
 ## Demo  
 
