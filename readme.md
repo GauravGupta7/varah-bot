@@ -10,6 +10,34 @@
 
     ![Varah and World](/varah_pkg/images/varah_in_world.png)
 
+## Live Camera feed
+
+You can also check the live camera feed from the topic `/varah/camera/image_raw` on your PC or mobile browser using the steps below:
+
+* You need to have the `web-video-server` package installed on the host. For melodic:
+
+    ```bash
+    sudo apt-get update && sudo apt-get install -y ros-melodic-web-video-server
+    ```
+
+* Run the `web_video_server` using the command mentioned below. The default port is `8080`:
+
+    ```bash
+    rosrun web_video_server web_video_server
+    ```
+
+* Start the simulation:
+
+    ```bash
+    roslaunch varah_pkg varah_line_follower.launch
+    ```
+
+* The feed is available at below address. You can get you PC IP through the command `hostname -I`. The device where you are checking the feed should be connected to the same WLAN as the host PC.
+
+    ```bash
+    http://<PC_IP>:8080/stream?topic=/varah/camera/image_raw
+    ```
+
 ## Image Operations  
 
 * **Resizing**: In context of image resizing, interpolation methods determine how new pixel values are calculated when resizing an image. Different methods have varying effects on image quality, sharpness, and smoothness. We use the `INTER_AREA` approach for resizing. It uses resampling using pixel area relation and is best for shrinking images as it avoids aliasing[^1].
