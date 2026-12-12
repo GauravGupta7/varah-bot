@@ -53,8 +53,6 @@ YouTube Demo Link: https://youtu.be/NIAwalseizw?si=flHxz1vEreThAbbN
 ## References:  
 
 [^1]: Official OpenCV doumentation
-![https://opencv.org/
-resizing-and-rescaling-images-with-opencv/](https://opencv.org/
-resizing-and-rescaling-images-with-opencv/)  
+![https://opencv.org/resizing-and-rescaling-images-with-opencv/](https://opencv.org/resizing-and-rescaling-images-with-opencv/)  
 
 [^2]: Silva, M.A.S., Lucca, G., Marco-Detchart, C., Acosta, R., Dimuro, G.P. (2025). Impact of Blurring on Edge Detection Performance a Survey. In: González-Briones, A., et al. Highlights in Practical Applications of Agents, Multi-Agent Systems, and Digital Twins: The PAAMS Collection. PAAMS 2024. Communications in Computer and Information Science, vol 2149. Springer, Cham! [https://doi.org/10.1007/978-3-031-73058-0_15](https://doi.org/10.1007/978-3-031-73058-0_15).
