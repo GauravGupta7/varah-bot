@@ -1,0 +1,15 @@
+varah: 
+  topics:
+    camera_image: /varah/camera/image_raw
+    velocity: /cmd_vel
+    speed: /varah/speed
+    direction: /varah/direction
+  control:
+    base_speed: 0.7
+    steering_multiplier: -1.2
+    steer_slowdown: 0.4
+    deadband: 0.04
+    max_angular_z: 2.0
+    min_speed_scale: 0.25
+    min_area: 120.0 
+
