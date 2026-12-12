@@ -50,7 +50,7 @@ YouTube Demo Link: https://youtu.be/NIAwalseizw?si=flHxz1vEreThAbbN
 
 ![Demo](/varah_pkg/images/demo.gif)
 
-## References:  
+## References
 
 [^1]: Official OpenCV doumentation
 ![https://opencv.org/resizing-and-rescaling-images-with-opencv/](https://opencv.org/resizing-and-rescaling-images-with-opencv/)  
