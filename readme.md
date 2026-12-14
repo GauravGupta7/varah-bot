@@ -44,6 +44,12 @@ You can also check the live camera feed from the topic `/varah/camera/image_raw`
 
 * **Line/Edge Detection**: We introduce a slight degree of blur (here, Gaussian blur specifically) as blurring an image before edge or line detection smooths out sharp intensity spikes so the detector highlights real boundaries instead of random pixel noise[^2].
 
+## Navigation Strategy
+
+The `move_bot()` of `/src/lane_detector.py` is responsible for navigation implementation. The main challenge in this project was to decide the steering of the **varah-bot** depending upon the marked lanes. We utilize the `cv2.moments()` to calculate features like area and centroids of our image frames. More about image moments can be read ![here](https://sbirchfield.github.io/cvintro/lessons/lesson05_moments.html).
+
+We calculate the offset of the red lane's centroid from the centre of the frame. This helps us in deciding the next heading or direction for the robot. The speed of motions - linear/angular is proportional to the offset from the target. 
+
 ## Demo  
 
 YouTube Demo Link: https://youtu.be/NIAwalseizw?si=flHxz1vEreThAbbN
